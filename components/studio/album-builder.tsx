@@ -357,7 +357,7 @@ export function AlbumBuilder({
           <h1 className="truncate text-xl font-extrabold tracking-tight md:text-2xl">{project.title}</h1>
           <p className="flex flex-wrap items-center gap-2 text-xs text-white/55">
             {status === "published" ? <Badge tone="good">● Live</Badge> : <Badge>Draft</Badge>}
-            <span>{countdownLabel(project.expires_at)}</span>
+            <span suppressHydrationWarning>{countdownLabel(project.expires_at)}</span>
             {project.client_name ? <span>· {project.client_name}</span> : null}
           </p>
         </div>

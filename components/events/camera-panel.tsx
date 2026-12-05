@@ -98,7 +98,7 @@ export function CameraList({ eventId, devices }: { eventId: string; devices: Dev
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{d.camera_label || "Camera"}</p>
-                <p className="truncate text-xs text-white/50">
+                <p className="truncate text-xs text-white/50" suppressHydrationWarning>
                   {online ? "Online" : `Last seen ${ago(d.last_seen_at, now)}`} · {d.uploads} photos
                 </p>
               </div>

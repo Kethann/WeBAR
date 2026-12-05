@@ -92,7 +92,7 @@ export function EventsList({ events, blockReason }: { events: EventCard[]; block
                         <span className="flex items-center gap-1">
                           <Eye className="h-3.5 w-3.5" /> {e.total_guest_views}
                         </span>
-                        <span>{countdownLabel(e.expires_at)}</span>
+                        <span suppressHydrationWarning>{countdownLabel(e.expires_at)}</span>
                       </div>
                     </div>
                   </Card>

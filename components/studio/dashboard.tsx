@@ -169,7 +169,7 @@ function AlbumCard({ p, onMenu }: { p: Project; onMenu: () => void }) {
             {p.status === "published" && bucket !== "expired" ? <Badge tone="good">● Live</Badge> : null}
           </div>
           <Badge tone={bucketTone[bucket]} className="absolute right-3 top-3">
-            <CalendarClock className="h-3 w-3" /> {countdownLabel(p.expires_at)}
+            <CalendarClock className="h-3 w-3" /> <span suppressHydrationWarning>{countdownLabel(p.expires_at)}</span>
           </Badge>
         </div>
       </Link>
@@ -228,7 +228,7 @@ function RenewalAlerts({ open, onClose, albums }: { open: boolean; onClose: () =
                   <p className="truncate font-bold">{p.title}</p>
                   <p className="text-xs text-white/55">{p.client_name ?? "No client"} · {formatBytes(p.total_size_bytes)}</p>
                 </div>
-                <Badge tone={bucket === "expired" ? "bad" : "warn"}>{countdownLabel(p.expires_at)}</Badge>
+                <Badge tone={bucket === "expired" ? "bad" : "warn"}><span suppressHydrationWarning>{countdownLabel(p.expires_at)}</span></Badge>
               </div>
               <div className="mt-3 grid grid-cols-4 gap-1.5">
                 {ALBUM_PRESETS.map((pr) => (
@@ -268,7 +268,7 @@ function AlbumActions({ project, isOwner, onClose }: { project: Project | null; 
         <Button variant="glass" className="w-full justify-start" disabled={pending || !p.client_whatsapp} onClick={() => remind(p.id)}>
           <MessageCircle className="h-4 w-4" /> Send WhatsApp reminder
         </Button>
-        <p className="pt-3 text-xs font-bold uppercase tracking-wider text-white/45"><RefreshCw className="mr-1 inline h-3 w-3" /> Renew / extend · now {countdownLabel(p.expires_at)}</p>
+        <p className="pt-3 text-xs font-bold uppercase tracking-wider text-white/45" suppressHydrationWarning><RefreshCw className="mr-1 inline h-3 w-3" /> Renew / extend · now {countdownLabel(p.expires_at)}</p>
         <div className="grid grid-cols-2 gap-2">
           {ALBUM_PRESETS.map((pr) => (
             <Button key={pr.id} variant="glass" size="sm" disabled={pending} onClick={() => renew(p.id, pr.id, onClose)}>{pr.label}</Button>

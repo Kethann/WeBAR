@@ -219,7 +219,7 @@ export function EventConsole({
               {state.label}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-white/55">
+          <p className="mt-1 text-sm text-white/55" suppressHydrationWarning>
             {[ev.couple_names, ev.event_date ? formatDate(ev.event_date) : null, ev.venue_name].filter(Boolean).join(" · ")}
             {ev.couple_names || ev.event_date || ev.venue_name ? " · " : ""}
             Gallery {countdownLabel(ev.expires_at).toLowerCase()}
@@ -425,7 +425,7 @@ export function EventConsole({
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{d.kind === "zip" ? `ZIP · ${d.photo_count} photos` : "Full HD photo"}</p>
-                      <p className="text-xs text-white/50">{timeAgo(d.created_at)}</p>
+                      <p className="text-xs text-white/50" suppressHydrationWarning>{timeAgo(d.created_at)}</p>
                     </div>
                     <Download className="h-4 w-4 shrink-0 text-white/40" />
                   </li>
