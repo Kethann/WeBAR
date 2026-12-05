@@ -1,0 +1,44 @@
+# HTTPS + load balancing for the web replicas. Reads NEXT_PUBLIC_ROOT_DOMAIN and ACME_EMAIL from .env.production.
+{
+	email {$ACME_EMAIL}
+	# Studios' own domains get certificates on first visit — only if the app says the domain belongs to a studio.
+	on_demand_tls {
+		ask http://web:3000/api/tls-check
+	}
+}
+
+(app) {
+	encode zstd gzip
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy {
+		# Every "web" replica (Docker DNS), re-resolved so scaling up/down is picked up automatically.
+		dynamic a web 3000 {
+			refresh 10s
+		}
+		lb_policy least_conn
+		lb_try_duration 10s
+		fail_duration 30s
+		max_fails 2
+		unhealthy_status 5xx
+		# Live photo stream (server-sent events) must not be buffered.
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+{$NEXT_PUBLIC_ROOT_DOMAIN}, www.{$NEXT_PUBLIC_ROOT_DOMAIN} {
+	import app
+}
+
+# Studio subdomains (royal-frames.yourdomain.in) and custom domains (albums.royalframes.in).
+https:// {
+	tls {
+		on_demand
+	}
+	import app
+}

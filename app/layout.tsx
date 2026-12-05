@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { headers } from "next/headers";
+import { ToastProvider } from "@/components/ui/toast";
+import { NativeBridge } from "@/components/native-bridge";
+import { brandStyle, themeClass } from "@/lib/branding";
+import { resolveHostBrand } from "@/lib/tenant-host";
+import { cn } from "@/lib/utils";
+import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveHostBrand((await headers()).get("host")).catch(() => null);
+  const name = brand?.branding.portal_title ?? "AR Living Albums";
+  return {
+    title: { default: name, template: `%s · ${name}` },
+    description: "Scan a printed photo and watch it come alive.",
+    applicationName: name,
+    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: name },
+    formatDetection: { telephone: false },
+  };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0e0c0a",
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // A studio's own domain is themed before anyone signs in.
+  const brand = await resolveHostBrand((await headers()).get("host")).catch(() => null);
+  return (
+    <html
+      lang="en"
+      className={cn(jakarta.variable, display.variable, brand && themeClass(brand.branding.theme_preset))}
+      style={brand ? brandStyle(brand.branding) : undefined}
+    >
+      <body className="app-bg font-sans">
+        <ToastProvider>
+          <NativeBridge />
+          {children}
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}

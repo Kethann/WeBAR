@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --color-white: #faf6ef;
+  --color-ink-950: #0e0c0a;
+  --color-ink-900: #1a1714;
+  --color-ink-800: #24201b;
+  --color-ink-700: #332d26;
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --radius-4xl: 2rem;
+}
+
+/* Platform default: warm black + champagne gold. Studios override --brand/--accent/--on-brand with their own colours. */
+:root {
+  --brand: #e8c07a;
+  --brand-2: #c9974a;
+  --accent: #6b4f2a;
+  --on-brand: #1a1408;
+  --glow-3: #c9974a;
+  color-scheme: dark;
+}
+
+/* ---------- Theme presets (per studio) ----------
+   Utilities read --color-white / --color-ink-*, so swapping them re-themes everything. */
+.theme-luxury_dark {
+  --color-ink-950: #0d0b08;
+  --color-ink-900: #17130d;
+  --color-ink-800: #221c13;
+  --color-ink-700: #33291b;
+  --glow-3: #b8860b;
+}
+.theme-royal_editorial {
+  --color-ink-950: #140a1c;
+  --color-ink-900: #1e1029;
+  --color-ink-800: #2a1838;
+  --color-ink-700: #3b2250;
+  --glow-3: #c9a227;
+}
+.theme-royal_editorial h1,
+.theme-royal_editorial h2 {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+.theme-modern_print {
+  --color-ink-950: #0a0a0b;
+  --color-ink-900: #141416;
+  --color-ink-800: #1f1f23;
+  --color-ink-700: #2d2d33;
+  --glow-3: #00b3ff;
+}
+.theme-clean_light {
+  --color-white: #16122b;
+  --color-ink-950: #f6f4fb;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #efebf7;
+  --color-ink-700: #e2dcef;
+  --glow-3: #9ec5ff;
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-ink-950);
+  color: var(--color-white);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Touch: no 300 ms double-tap delay or zoom on controls, no long-press callout or text selection on buttons */
+a,
+button,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[role="switch"],
+label,
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[role="switch"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img {
+  -webkit-user-drag: none;
+}
+
+/* Photo grids fill the space they get: at least 3 columns, tiles grow a little on bigger screens. */
+.photo-grid {
+  display: grid;
+  gap: 4px;
+  --tile: 104px;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), calc((100% - 8px) / 3)), 1fr));
+}
+@media (min-width: 640px) {
+  .photo-grid { gap: 6px; --tile: 140px; }
+}
+@media (min-width: 1024px) {
+  .photo-grid { --tile: 160px; }
+}
+@media (min-width: 1536px) {
+  .photo-grid { --tile: 190px; }
+}
+
+/* Bigger invisible touch area for visually small controls (inline links, badges). Element must be positioned. */
+@utility hit {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
+  }
+}
+
+/* Lock page scroll behind sheets (iOS Safari needs it on <html> as well) */
+html.sheet-open,
+html.sheet-open body {
+  overflow: hidden;
+}
+
+.app-bg {
+  /* Quiet, directional light instead of three loud blobs */
+  background:
+    radial-gradient(70rem 36rem at 85% -18%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 62%),
+    radial-gradient(56rem 34rem at -12% -6%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-ink-900) 70%, transparent), transparent 40rem),
+    var(--color-ink-950);
+  background-attachment: fixed;
+}
+
+/* Solid layered surface for content; glass is kept for things that float (bars, sheets, overlays). */
+@utility surface {
+  background: color-mix(in srgb, var(--color-ink-900) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 5%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 12px 32px -20px rgb(0 0 0 / 0.55);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--color-white) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+@utility glass-strong {
+  background: color-mix(in srgb, var(--color-ink-900) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(120deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 45%, var(--brand-2)) 55%, var(--brand-2) 100%);
+}
+
+/* Text on brand-coloured surfaces: dark on light brands (gold), white on dark ones — set per brand in lib/branding.ts */
+@utility text-on-brand {
+  color: var(--on-brand, #fff);
+}
+
+@utility text-brand-gradient {
+  background-image: linear-gradient(120deg, var(--color-white) 0%, var(--brand) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+@utility safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 60%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+@keyframes scan-line {
+  0% { top: 8%; }
+  50% { top: 88%; }
+  100% { top: 8%; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade { animation: fade-in 0.18s ease-out both; }
+.animate-pop { animation: pop-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+.animate-scan-line { animation: scan-line 2.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}

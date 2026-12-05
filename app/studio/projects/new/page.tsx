@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/app-shell";
+import { Card } from "@/components/ui/card";
+import { NewAlbumForm } from "@/components/studio/new-album-form";
+import { requireCreatorPage, writeBlockReason } from "@/lib/auth";
+import { ButtonLink } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "New album" };
+
+export default async function NewAlbumPage({ searchParams }: { searchParams: Promise<{ fromEvent?: string; photos?: string; title?: string }> }) {
+  const { tenant, profile } = await requireCreatorPage();
+  const sp = await searchParams;
+  const block = writeBlockReason(tenant) ?? (tenant.uploads_locked ? "New albums are locked for your workspace. Contact support." : null);
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="New living album" subtitle="Step 1 of 4 · Album & expiry" />
+      {block ? (
+        <Card className="space-y-3 text-center">
+          <p className="font-semibold">{block}</p>
+          {profile.role === "creator_admin" ? <ButtonLink href="/studio/wallet">Go to wallet</ButtonLink> : null}
+        </Card>
+      ) : (
+        <Card>
+          <NewAlbumForm
+            showSubClient={tenant.feature_flags.enable_sub_clients}
+            importQuery={sp.fromEvent && sp.photos ? `fromEvent=${encodeURIComponent(sp.fromEvent)}&photos=${encodeURIComponent(sp.photos)}` : null}
+            defaultTitle={sp.title ?? ""}
+          />
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,254 @@
+"use server";
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { HttpError, requireCreator, writeBlockReason } from "@/lib/auth";
+import { one, pgRaised, q } from "@/lib/db";
+import { applyPreset, type ExpiryPreset } from "@/lib/expiry";
+import { hashPassword } from "@/lib/password";
+import { rateLimit } from "@/lib/rate-limit";
+import { open, randomSecret, seal } from "@/lib/secret-box";
+import { eventPrefix, storage } from "@/lib/storage";
+import type { LiveEvent } from "@/lib/types";
+import { slugify } from "@/lib/utils";
+
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
+
+async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
+  try {
+    return { ok: true, data: await fn() };
+  } catch (e) {
+    if (e instanceof HttpError) return { ok: false, error: e.message };
+    if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Please check the form." };
+    console.error(e);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+}
+
+const uuid = z.string().uuid();
+const presetSchema = z.enum(["7d", "30d", "1y", "lifetime", "6m", "2y"]);
+
+async function ownEvent(tenantId: string, id: string): Promise<LiveEvent> {
+  const e = await one<LiveEvent>("select * from public.live_events where id = $1 and tenant_id = $2", [uuid.parse(id), tenantId]);
+  if (!e) throw new HttpError(404, "Event not found.");
+  return e;
+}
+
+const CreateEvent = z.object({
+  title: z.string().trim().min(1, "Event name is required").max(160),
+  couple_names: z.string().trim().max(160).optional().default(""),
+  event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable().or(z.literal("")).transform((v) => v || null),
+  venue_name: z.string().trim().max(160).optional().default(""),
+  expiry: presetSchema,
+  allow_full_res_download: z.boolean(),
+  watermark_enabled: z.boolean(),
+  watermark_downloads: z.boolean().default(true),
+});
+export type CreateEventInput = z.input<typeof CreateEvent>;
+
+export async function createLiveEvent(input: CreateEventInput): Promise<ActionResult<{ id: string }>> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const block = writeBlockReason(tenant) ?? (tenant.uploads_locked ? "Uploads are locked for your workspace. Contact support." : null);
+    if (block) throw new HttpError(402, block);
+    const d = CreateEvent.parse(input);
+    const expires = applyPreset(d.expiry as ExpiryPreset, null);
+    const password = randomSecret(10);
+    const passwordHash = await hashPassword(password);
+    const base = slugify(d.couple_names || d.title).slice(0, 60).replace(/-+$/, "") || "event";
+
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const suffix = randomBytes(3).toString("hex");
+      const slug = `${base}-${suffix}`.replace(/^-+/, "");
+      const ftpUser = `ev-${randomBytes(4).toString("hex")}`;
+      try {
+        const row = await one<{ id: string }>(
+          `insert into public.live_events (tenant_id, title, event_slug, couple_names, event_date, venue_name, expires_at,
+             ftp_username, ftp_password_hash, ftp_password_encrypted, allow_full_res_download, watermark_enabled, watermark_downloads)
+           values ($1, $2, $3, $4, $5::date, $6, $7::timestamptz, $8, $9, $10, $11, $12, $13) returning id`,
+          [
+            tenant.id,
+            d.title,
+            slug,
+            d.couple_names || null,
+            d.event_date,
+            d.venue_name || null,
+            expires?.toISOString() ?? null,
+            ftpUser,
+            passwordHash,
+            seal(password),
+            d.allow_full_res_download,
+            d.watermark_enabled,
+            d.watermark_downloads,
+          ],
+        );
+        revalidatePath("/studio/events");
+        return { id: row!.id };
+      } catch (e) {
+        if (!pgRaised(e, "duplicate key")) throw e;
+      }
+    }
+    throw new HttpError(503, "Couldn't create the event. Please try again.");
+  });
+}
+
+const UpdateEvent = z.object({
+  title: z.string().trim().min(1).max(160).optional(),
+  couple_names: z.string().trim().max(160).nullable().optional(),
+  venue_name: z.string().trim().max(160).nullable().optional(),
+  allow_full_res_download: z.boolean().optional(),
+  watermark_enabled: z.boolean().optional(),
+  watermark_downloads: z.boolean().optional(),
+  status: z.enum(["active", "paused"]).optional(),
+});
+export type UpdateEventInput = z.input<typeof UpdateEvent>;
+
+export async function updateLiveEvent(id: string, input: UpdateEventInput): Promise<ActionResult> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, id);
+    const d = UpdateEvent.parse(input);
+    await q(
+      `update public.live_events set
+         title = coalesce($2, title),
+         couple_names = case when $3::boolean then $4 else couple_names end,
+         venue_name = case when $5::boolean then $6 else venue_name end,
+         allow_full_res_download = coalesce($7, allow_full_res_download),
+         watermark_enabled = coalesce($8, watermark_enabled),
+         status = coalesce($9::public.live_event_status, status),
+         watermark_downloads = coalesce($10, watermark_downloads)
+       where id = $1`,
+      [
+        ev.id,
+        d.title ?? null,
+        d.couple_names !== undefined,
+        d.couple_names || null,
+        d.venue_name !== undefined,
+        d.venue_name || null,
+        d.allow_full_res_download ?? null,
+        d.watermark_enabled ?? null,
+        d.status ?? null,
+        d.watermark_downloads ?? null,
+      ],
+    );
+    revalidatePath(`/studio/events/${ev.id}`);
+    revalidatePath("/studio/events");
+    return undefined;
+  });
+}
+
+export async function extendLiveEvent(id: string, preset: ExpiryPreset): Promise<ActionResult<{ expires_at: string | null }>> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, id);
+    const next = applyPreset(presetSchema.parse(preset) as ExpiryPreset, ev.expires_at);
+    await q(
+      "update public.live_events set expires_at = $2::timestamptz, status = case when status = 'expired' then 'active' else status end where id = $1",
+      [ev.id, next?.toISOString() ?? null],
+    );
+    revalidatePath(`/studio/events/${ev.id}`);
+    revalidatePath("/studio/events");
+    return { expires_at: next?.toISOString() ?? null };
+  });
+}
+
+/** Deletes every photo of the event from storage and gives the space back. */
+export async function deleteLiveEvent(id: string): Promise<ActionResult> {
+  return run(async () => {
+    const { tenant, profile } = await requireCreator();
+    if (profile.role !== "creator_admin") throw new HttpError(403, "Only the studio owner can delete events.");
+    const ev = await ownEvent(tenant.id, id);
+    await q("update public.live_events set status = 'paused' where id = $1", [ev.id]); // stop new uploads first
+    await (await storage()).deletePrefix(eventPrefix(tenant.id, ev.id));
+    await q("delete from public.live_events where id = $1 and tenant_id = $2", [ev.id, tenant.id]); // trigger reclaims storage
+    revalidatePath("/studio/events");
+    return undefined;
+  });
+}
+
+export async function deleteEventPhotos(eventId: string, photoIds: string[]): Promise<ActionResult<{ deleted: number }>> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, eventId);
+    const ids = z.array(uuid).max(500).parse(photoIds);
+    const store = await storage();
+    // People in these photos: if a photo was someone's last, the database drops their group and we remove its face thumbnail.
+    const people = await q<{ id: string; avatar_r2_key: string | null }>(
+      `select distinct c.id, c.avatar_r2_key from public.detected_faces f join public.person_clusters c on c.id = f.person_cluster_id
+        where f.event_id = $1 and f.photo_id = any($2::uuid[])`,
+      [ev.id, `{${ids.join(",")}}`],
+    );
+    let deleted = 0;
+    for (const pid of ids) {
+      const owned = await one<{ id: string }>("select id from public.event_photos where id = $1 and event_id = $2", [pid, ev.id]);
+      if (!owned) continue;
+      const r = await one<{ r: { full: string; thumb: string } }>("select public.delete_event_photo_and_reclaim($1, $2) as r", [pid, tenant.id]);
+      if (r) {
+        await Promise.allSettled([store.deleteObject(r.r.full), store.deleteObject(r.r.thumb)]);
+        deleted++;
+      }
+    }
+    if (people.length) {
+      const left = new Set((await q<{ id: string }>("select id from public.person_clusters where id = any($1::uuid[])", [`{${people.map((p) => p.id).join(",")}}`])).map((p) => p.id));
+      await Promise.allSettled(people.filter((p) => !left.has(p.id) && p.avatar_r2_key).map((p) => store.deleteObject(p.avatar_r2_key!)));
+    }
+    revalidatePath(`/studio/events/${ev.id}`);
+    return { deleted };
+  });
+}
+
+export async function disconnectCamera(eventId: string, deviceId: string): Promise<ActionResult> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, eventId);
+    await q(
+      "update public.paired_devices set status = 'revoked', access_token_hash = null where id = $1 and event_id = $2 and tenant_id = $3",
+      [uuid.parse(deviceId), ev.id, tenant.id],
+    );
+    revalidatePath(`/studio/events/${ev.id}`);
+    return undefined;
+  });
+}
+
+/** Approves a camera showing a 6-digit code (same as POST /api/device/pair, for the studio UI). */
+export async function pairCamera(eventId: string, userCode: string, label: string): Promise<ActionResult<{ id: string }>> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, eventId);
+    if (!(await rateLimit(`pair:${tenant.id}`, 20, 10 * 60_000))) throw new HttpError(429, "Too many codes tried. Wait a few minutes.");
+    const code = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code shown on the camera app.").parse(userCode);
+    const name = z.string().trim().max(60).parse(label);
+    const d = await one<{ id: string }>(
+      `update public.paired_devices
+          set status = 'paired', tenant_id = $2, event_id = $3, camera_label = coalesce(nullif($4, ''), camera_label, 'Camera'), last_seen_at = now()
+        where user_code = $1 and status = 'pending' and code_expires_at > now()
+        returning id`,
+      [code, tenant.id, ev.id, name],
+    );
+    if (!d) throw new HttpError(404, "Code not found or expired. Ask the camera to show a new code.");
+    revalidatePath(`/studio/events/${ev.id}`);
+    return { id: d.id };
+  });
+}
+
+/** Reveals the event's FTP password to the studio (decrypted on demand, never sent with the page). */
+export async function revealFtpPassword(eventId: string): Promise<ActionResult<{ password: string }>> {
+  return run(async () => {
+    const { tenant } = await requireCreator();
+    const ev = await ownEvent(tenant.id, eventId);
+    const password = open(ev.ftp_password_encrypted);
+    if (!password) throw new HttpError(500, "Couldn't read the FTP password. Reset it instead.");
+    return { password };
+  });
+}
+
+export async function resetFtpPassword(eventId: string): Promise<ActionResult<{ password: string }>> {
+  return run(async () => {
+    const { tenant, profile } = await requireCreator();
+    if (profile.role !== "creator_admin") throw new HttpError(403, "Only the studio owner can reset the FTP password.");
+    const ev = await ownEvent(tenant.id, eventId);
+    const password = randomSecret(10);
+    await q("update public.live_events set ftp_password_hash = $2, ftp_password_encrypted = $3 where id = $1", [ev.id, await hashPassword(password), seal(password)]);
+    return { password };
+  });
+}

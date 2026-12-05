@@ -1,0 +1,108 @@
+# Self-hosted production stack (one VM to start; add machines by running more indexers elsewhere).
+#
+#   cp .env.example .env.production   # fill in cloud values, NEXT_PUBLIC_APP_MODE=cloud
+#   docker compose up -d --build
+#   docker compose up -d --scale web=4 --scale indexer=2   # scale out
+#
+# Supabase (Postgres + auth) and Cloudflare R2 (files) stay managed services; everything here is stateless,
+# so any service can be restarted, replaced or scaled without losing data.
+name: ar-living
+
+x-app: &app
+  image: ${APP_IMAGE:-ar-living-app:latest}
+  build:
+    context: .
+    target: app
+    args:
+      APP_VERSION: ${APP_VERSION:-dev}
+    secrets: [buildenv]
+  env_file: .env.production
+  restart: unless-stopped
+  volumes:
+    - models:/app/.models
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  # Web app replicas behind Caddy. Stateless; scale with --scale web=N.
+  web:
+    <<: *app
+    environment:
+      PHOTO_INDEXER: "off"
+    deploy:
+      replicas: 2
+      resources:
+        limits: { memory: 1g }
+
+  # Face/EXIF/burst indexing workers. They share the Postgres queue (FOR UPDATE SKIP LOCKED),
+  # so --scale indexer=N (or more machines) just drains it faster. Not exposed publicly.
+  indexer:
+    <<: *app
+    environment:
+      PHOTO_INDEXER: "on"
+      FACE_THREADS: "2"
+    depends_on:
+      models: { condition: service_completed_successfully }
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: "2", memory: 3g }
+
+  # One-off: downloads the open-licence face models into the shared volume (skips files already there).
+  models:
+    <<: *app
+    restart: "no"
+    command: ["node", "scripts/fetch-models.mjs"]
+    healthcheck: { disable: true }
+
+  # Camera FTP bridge: forwards each uploaded photo to the web app over the internal network.
+  ftp:
+    image: ${FTP_IMAGE:-ar-living-ftp:latest}
+    build: { context: ., target: ftp }
+    env_file: .env.production
+    environment:
+      APP_URL: http://web:3000
+    ports:
+      - "2121:2121"
+      - "30000-30100:30000-30100"
+    restart: unless-stopped
+    depends_on: [web]
+
+  # HTTPS + load balancing. Certificates are automatic, including studios' own domains
+  # (on-demand TLS, approved by /api/tls-check so random hosts can't request certificates).
+  caddy:
+    image: caddy:2
+    env_file: .env.production
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on: [web]
+
+  # Daily jobs (plan expiry, reminders, privacy clean-up), the same ones vercel.json schedules. UTC.
+  cron:
+    image: alpine:3.20
+    env_file: .env.production
+    command:
+      - sh
+      - -c
+      - |
+        printf '30 0 * * * wget -qO- --header "Authorization: Bearer %s" http://web:3000/api/cron/expire\n30 3 * * * wget -qO- --header "Authorization: Bearer %s" http://web:3000/api/cron/check-expirations\n' "$$CRON_SECRET" "$$CRON_SECRET" > /etc/crontabs/root
+        exec crond -f -l 8
+    restart: unless-stopped
+    depends_on: [web]
+
+volumes:
+  models:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  buildenv:
+    file: .env.production

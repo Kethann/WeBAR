@@ -1,0 +1,48 @@
+import { z } from "zod";
+import { HttpError, jsonError, requireCreator } from "@/lib/auth";
+import { PAYMENTS_MODE } from "@/lib/config";
+import { fulfilPayment, readMockOrder, type OrderNotes } from "@/lib/payments";
+
+export const runtime = "nodejs";
+
+const RazorpayBody = z.object({
+  razorpay_order_id: z.string().min(5).max(64),
+  razorpay_payment_id: z.string().min(5).max(64),
+  razorpay_signature: z.string().min(10).max(256),
+});
+const MockBody = z.object({ mock_order_id: z.string().min(10).max(2000) });
+
+export async function POST(req: Request) {
+  try {
+    const { tenant } = await requireCreator();
+    const json: unknown = await req.json().catch(() => null);
+
+    if (PAYMENTS_MODE === "mock") {
+      const b = MockBody.safeParse(json);
+      if (!b.success) throw new HttpError(400, "Invalid payment response.");
+      const order = readMockOrder(b.data.mock_order_id);
+      if (!order) throw new HttpError(400, "Payment could not be verified.");
+      if (order.notes.tenant_id !== tenant.id) throw new HttpError(403, "This payment belongs to another workspace.");
+      const r = await fulfilPayment({ notes: order.notes, paymentId: order.paymentId, paidPaise: order.amount, gateway: "razorpay", orderId: "mock" });
+      return Response.json({ ok: true, duplicate: r.duplicate });
+    }
+
+    const b = RazorpayBody.safeParse(json);
+    if (!b.success) throw new HttpError(400, "Invalid payment response.");
+    const { verifyCheckoutSignature, fetchRazorpayOrder } = await import("@/lib/razorpay");
+    if (!verifyCheckoutSignature(b.data.razorpay_order_id, b.data.razorpay_payment_id, b.data.razorpay_signature))
+      throw new HttpError(400, "Payment signature mismatch.");
+    const order = await fetchRazorpayOrder(b.data.razorpay_order_id);
+    if (order.notes?.tenant_id !== tenant.id) throw new HttpError(403, "This payment belongs to another workspace.");
+    const r = await fulfilPayment({
+      notes: order.notes as Partial<OrderNotes>,
+      paymentId: b.data.razorpay_payment_id,
+      paidPaise: order.amount,
+      gateway: "razorpay",
+      orderId: order.id,
+    });
+    return Response.json({ ok: true, duplicate: r.duplicate });
+  } catch (e) {
+    return jsonError(e);
+  }
+}

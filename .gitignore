@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.production
+.env.*.local
+*.tsbuildinfo
+next-env.d.ts
+android/app/build
+ios/App/Pods
+.local-data
+capacitor-shell/*.js
+
+# face models (npm run models:fetch)
+.models

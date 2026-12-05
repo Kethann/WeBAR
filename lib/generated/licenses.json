@@ -1,0 +1,1265 @@
+{
+ "generated": "2026-12-05",
+ "extras": [
+  {
+   "name": "YuNet face detector (face_detection_yunet_2023mar.onnx)",
+   "kind": "AI model",
+   "license": "MIT",
+   "author": "Shiqi Yu, Wei Wu and OpenCV contributors",
+   "url": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+   "note": "Runs on our server to find faces in event photos."
+  },
+  {
+   "name": "AuraFace v1 (glintr100.onnx)",
+   "kind": "AI model",
+   "license": "Apache-2.0",
+   "author": "fal.ai",
+   "url": "https://huggingface.co/fal/AuraFace-v1",
+   "note": "Runs on our server to group photos of the same person and for selfie search."
+  },
+  {
+   "name": "DINOv2 small (Xenova/dinov2-small)",
+   "kind": "AI model",
+   "license": "Apache-2.0",
+   "author": "Meta Platforms, Inc.; ONNX conversion by Xenova",
+   "url": "https://huggingface.co/Xenova/dinov2-small",
+   "note": "Runs in the browser to recognise printed photos."
+  },
+  {
+   "name": "Transformers.js 3.5.1 (@huggingface/transformers)",
+   "kind": "Library (loaded from CDN)",
+   "license": "Apache-2.0",
+   "author": "Hugging Face",
+   "url": "https://github.com/huggingface/transformers.js"
+  },
+  {
+   "name": "MindAR 1.2.5",
+   "kind": "Library (loaded from CDN)",
+   "license": "MIT",
+   "author": "HiuKim Yuen",
+   "url": "https://github.com/hiukim/mind-ar-js"
+  },
+  {
+   "name": "FFmpeg core for WebAssembly 0.12.10 (@ffmpeg/core)",
+   "kind": "Library (loaded from CDN, unmodified)",
+   "license": "GPL-2.0-or-later",
+   "author": "FFmpeg developers; ffmpeg.wasm by Jerome Wu",
+   "url": "https://github.com/ffmpegwasm/ffmpeg.wasm",
+   "note": "Runs in the browser as a separate program to compress videos before upload. Source code: https://github.com/ffmpegwasm/ffmpeg.wasm and https://ffmpeg.org/download.html. It is not linked into, and does not change the licence of, our own code."
+  },
+  {
+   "name": "libvips (bundled inside sharp's prebuilt @img/sharp-* binaries)",
+   "kind": "Library (dynamically linked, unmodified)",
+   "license": "LGPL-3.0-or-later",
+   "author": "John Cupitt and libvips contributors",
+   "url": "https://github.com/libvips/libvips",
+   "note": "Used unmodified for image resizing on our server. Source code: https://github.com/libvips/libvips and https://github.com/lovell/sharp-libvips. You may replace it with your own build of libvips."
+  },
+  {
+   "name": "Plus Jakarta Sans",
+   "kind": "Font",
+   "license": "OFL-1.1",
+   "author": "Tokotype",
+   "url": "https://github.com/tokotype/PlusJakartaSans"
+  },
+  {
+   "name": "Instrument Serif",
+   "kind": "Font",
+   "license": "OFL-1.1",
+   "author": "Instrument",
+   "url": "https://github.com/Instrument/instrument-serif"
+  }
+ ],
+ "packages": [
+  {
+   "name": "@aws-sdk/checksums",
+   "version": "3.1002.8",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/client-s3",
+   "version": "3.1185.0",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/core",
+   "version": "3.981.3",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-env",
+   "version": "3.972.87",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-http",
+   "version": "3.972.90",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-ini",
+   "version": "3.973.34",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-login",
+   "version": "3.972.95",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-node",
+   "version": "3.972.101",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-process",
+   "version": "3.972.87",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-sso",
+   "version": "3.973.31",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/credential-provider-web-identity",
+   "version": "3.972.93",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/middleware-sdk-s3",
+   "version": "3.972.93",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/nested-clients",
+   "version": "3.998.6",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/s3-request-presigner",
+   "version": "3.1185.0",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/signature-v4-multi-region",
+   "version": "3.996.53",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/token-providers",
+   "version": "3.1185.0",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/types",
+   "version": "3.975.2",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws-sdk/xml-builder",
+   "version": "3.972.44",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/aws/aws-sdk-js-v3"
+  },
+  {
+   "name": "@aws/lambda-invoke-store",
+   "version": "0.3.0",
+   "license": "Apache-2.0",
+   "author": "Amazon Web Services",
+   "url": "https://github.com/awslabs/aws-lambda-invoke-store"
+  },
+  {
+   "name": "@babel/runtime",
+   "version": "7.29.17",
+   "license": "MIT",
+   "author": "The Babel Team",
+   "url": "https://github.com/babel/babel"
+  },
+  {
+   "name": "@capacitor/app",
+   "version": "7.1.2",
+   "license": "MIT",
+   "author": "Ionic",
+   "url": "https://github.com/ionic-team/capacitor-plugins"
+  },
+  {
+   "name": "@capacitor/core",
+   "version": "7.6.11",
+   "license": "MIT",
+   "author": "Ionic Team",
+   "url": "https://github.com/ionic-team/capacitor"
+  },
+  {
+   "name": "@capacitor/filesystem",
+   "version": "7.1.9",
+   "license": "MIT",
+   "author": "Outsystems",
+   "url": "https://github.com/ionic-team/capacitor-filesystem"
+  },
+  {
+   "name": "@capacitor/preferences",
+   "version": "7.0.4",
+   "license": "MIT",
+   "author": "Ionic",
+   "url": "https://github.com/ionic-team/capacitor-plugins"
+  },
+  {
+   "name": "@capacitor/synapse",
+   "version": "1.0.4",
+   "license": "ISC",
+   "author": "",
+   "url": ""
+  },
+  {
+   "name": "@electric-sql/pglite",
+   "version": "0.6.1",
+   "license": "Apache-2.0",
+   "author": "Electric DB Limited",
+   "url": "https://github.com/electric-sql/pglite"
+  },
+  {
+   "name": "@electric-sql/pglite-pgvector",
+   "version": "0.1.1",
+   "license": "Apache-2.0",
+   "author": "Electric DB Limited",
+   "url": "https://github.com/electric-sql/pglite"
+  },
+  {
+   "name": "@ffmpeg/ffmpeg",
+   "version": "0.12.15",
+   "license": "MIT",
+   "author": "Jerome Wu",
+   "url": "https://github.com/ffmpegwasm/ffmpeg.wasm"
+  },
+  {
+   "name": "@ffmpeg/types",
+   "version": "0.12.4",
+   "license": "MIT",
+   "author": "Jerome Wu",
+   "url": "https://github.com/ffmpegwasm/ffmpeg.wasm"
+  },
+  {
+   "name": "@ffmpeg/util",
+   "version": "0.12.2",
+   "license": "MIT",
+   "author": "Jerome Wu",
+   "url": "https://github.com/ffmpegwasm/ffmpeg.wasm"
+  },
+  {
+   "name": "@img/colour",
+   "version": "1.1.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/lovell/colour"
+  },
+  {
+   "name": "@img/sharp-win32-x64",
+   "version": "0.35.6",
+   "license": "Apache-2.0 AND LGPL-3.0-or-later",
+   "author": "Lovell Fuller",
+   "url": "https://github.com/lovell/sharp"
+  },
+  {
+   "name": "@next/env",
+   "version": "15.5.29",
+   "license": "MIT",
+   "author": "Next.js Team",
+   "url": "https://github.com/vercel/next.js"
+  },
+  {
+   "name": "@next/swc-win32-x64-msvc",
+   "version": "15.5.29",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/vercel/next.js"
+  },
+  {
+   "name": "@smithy/core",
+   "version": "3.42.0",
+   "license": "Apache-2.0",
+   "author": "AWS Smithy Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@smithy/credential-provider-imds",
+   "version": "4.6.0",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@smithy/fetch-http-handler",
+   "version": "5.8.1",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@smithy/node-http-handler",
+   "version": "4.14.2",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@smithy/signature-v4",
+   "version": "5.7.6",
+   "license": "Apache-2.0",
+   "author": "AWS SDK for JavaScript Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@smithy/types",
+   "version": "4.21.0",
+   "license": "Apache-2.0",
+   "author": "AWS Smithy Team",
+   "url": "https://github.com/smithy-lang/smithy-typescript"
+  },
+  {
+   "name": "@supabase/auth-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@supabase/functions-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@supabase/phoenix",
+   "version": "0.4.5",
+   "license": "MIT",
+   "author": "Chris McCord",
+   "url": "https://github.com/supabase/phoenix"
+  },
+  {
+   "name": "@supabase/postgrest-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@supabase/realtime-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@supabase/ssr",
+   "version": "0.6.1",
+   "license": "MIT",
+   "author": "Supabase, Inc.",
+   "url": "https://github.com/supabase/ssr"
+  },
+  {
+   "name": "@supabase/storage-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@supabase/supabase-js",
+   "version": "2.120.0",
+   "license": "MIT",
+   "author": "Supabase",
+   "url": "https://github.com/supabase/supabase-js"
+  },
+  {
+   "name": "@swc/helpers",
+   "version": "0.5.15",
+   "license": "Apache-2.0",
+   "author": "강동윤",
+   "url": "https://github.com/swc-project/swc"
+  },
+  {
+   "name": "@types/pako",
+   "version": "2.0.4",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+  },
+  {
+   "name": "@types/raf",
+   "version": "3.4.3",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+  },
+  {
+   "name": "@types/trusted-types",
+   "version": "2.0.7",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+  },
+  {
+   "name": "adm-zip",
+   "version": "0.6.1",
+   "license": "MIT",
+   "author": "Nasca Iacob",
+   "url": "https://github.com/cthackers/adm-zip"
+  },
+  {
+   "name": "ansi-regex",
+   "version": "5.0.1",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/chalk/ansi-regex"
+  },
+  {
+   "name": "ansi-styles",
+   "version": "4.3.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/chalk/ansi-styles"
+  },
+  {
+   "name": "balanced-match",
+   "version": "1.0.2",
+   "license": "MIT",
+   "author": "Julian Gruber",
+   "url": "https://github.com/juliangruber/balanced-match"
+  },
+  {
+   "name": "base64-arraybuffer",
+   "version": "1.0.2",
+   "license": "MIT",
+   "author": "Niklas von Hertzen",
+   "url": "https://github.com/niklasvh/base64-arraybuffer"
+  },
+  {
+   "name": "bluebird",
+   "version": "3.7.2",
+   "license": "MIT",
+   "author": "Petka Antonov",
+   "url": "https://github.com/petkaantonov/bluebird"
+  },
+  {
+   "name": "bowser",
+   "version": "2.15.1",
+   "license": "MIT",
+   "author": "Dustin Diaz",
+   "url": "https://github.com/bowser-js/bowser"
+  },
+  {
+   "name": "brace-expansion",
+   "version": "1.1.22",
+   "license": "MIT",
+   "author": "Julian Gruber",
+   "url": "https://github.com/juliangruber/brace-expansion"
+  },
+  {
+   "name": "bunyan",
+   "version": "1.8.15",
+   "license": "MIT",
+   "author": "Trent Mick",
+   "url": "https://github.com/trentm/node-bunyan"
+  },
+  {
+   "name": "camelcase",
+   "version": "5.3.1",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/camelcase"
+  },
+  {
+   "name": "caniuse-lite",
+   "version": "1.0.30001830",
+   "license": "CC-BY-4.0",
+   "author": "Ben Briggs",
+   "url": "https://github.com/browserslist/caniuse-lite"
+  },
+  {
+   "name": "canvg",
+   "version": "3.0.11",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/canvg/canvg"
+  },
+  {
+   "name": "client-only",
+   "version": "0.0.1",
+   "license": "MIT",
+   "author": "",
+   "url": "https://reactjs.org/"
+  },
+  {
+   "name": "cliui",
+   "version": "6.0.0",
+   "license": "ISC",
+   "author": "Ben Coe",
+   "url": "http://github.com/yargs/cliui"
+  },
+  {
+   "name": "clsx",
+   "version": "2.1.1",
+   "license": "MIT",
+   "author": "Luke Edwards",
+   "url": "https://github.com/lukeed/clsx"
+  },
+  {
+   "name": "color-convert",
+   "version": "2.0.1",
+   "license": "MIT",
+   "author": "Heather Arthur",
+   "url": "https://github.com/Qix-/color-convert"
+  },
+  {
+   "name": "color-name",
+   "version": "1.1.4",
+   "license": "MIT",
+   "author": "DY",
+   "url": "git@github.com:colorjs/color-name"
+  },
+  {
+   "name": "concat-map",
+   "version": "0.0.1",
+   "license": "MIT",
+   "author": "James Halliday",
+   "url": "https://github.com/substack/node-concat-map"
+  },
+  {
+   "name": "cookie",
+   "version": "1.1.1",
+   "license": "MIT",
+   "author": "Roman Shtylman",
+   "url": "https://github.com/jshttp/cookie"
+  },
+  {
+   "name": "core-js",
+   "version": "3.51.0",
+   "license": "MIT",
+   "author": "Denis Pushkarev",
+   "url": "https://github.com/zloirock/core-js"
+  },
+  {
+   "name": "css-line-break",
+   "version": "2.1.0",
+   "license": "MIT",
+   "author": "Niklas von Hertzen",
+   "url": "ssh://git@github.com/niklasvh/css-line-break"
+  },
+  {
+   "name": "decamelize",
+   "version": "1.2.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/decamelize"
+  },
+  {
+   "name": "define-data-property",
+   "version": "1.1.4",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/define-data-property"
+  },
+  {
+   "name": "define-properties",
+   "version": "1.2.1",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/define-properties"
+  },
+  {
+   "name": "detect-libc",
+   "version": "2.1.2",
+   "license": "Apache-2.0",
+   "author": "Lovell Fuller",
+   "url": "https://github.com/lovell/detect-libc"
+  },
+  {
+   "name": "dijkstrajs",
+   "version": "1.0.3",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/tcort/dijkstrajs"
+  },
+  {
+   "name": "dompurify",
+   "version": "3.5.1",
+   "license": "(MPL-2.0 OR Apache-2.0)",
+   "author": "Dr.-Ing. Mario Heiderich, Cure53",
+   "url": "https://github.com/cure53/DOMPurify"
+  },
+  {
+   "name": "dtrace-provider",
+   "version": "0.8.8",
+   "license": "BSD-2-Clause",
+   "author": "Chris Andrews",
+   "url": "https://github.com/chrisa/node-dtrace-provider"
+  },
+  {
+   "name": "emoji-regex",
+   "version": "8.0.0",
+   "license": "MIT",
+   "author": "Mathias Bynens",
+   "url": "https://github.com/mathiasbynens/emoji-regex"
+  },
+  {
+   "name": "es-define-property",
+   "version": "1.0.1",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/es-define-property"
+  },
+  {
+   "name": "es-errors",
+   "version": "1.3.0",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/es-errors"
+  },
+  {
+   "name": "escape-string-regexp",
+   "version": "4.0.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/escape-string-regexp"
+  },
+  {
+   "name": "exifr",
+   "version": "7.1.3",
+   "license": "MIT",
+   "author": "Mike Kovarik",
+   "url": "https://github.com/MikeKovarik/exifr"
+  },
+  {
+   "name": "fast-png",
+   "version": "6.4.0",
+   "license": "MIT",
+   "author": "Michaël Zasso",
+   "url": "https://github.com/image-js/fast-png"
+  },
+  {
+   "name": "fflate",
+   "version": "0.8.3",
+   "license": "MIT",
+   "author": "Arjun Barrett",
+   "url": "https://github.com/101arrowz/fflate"
+  },
+  {
+   "name": "find-up",
+   "version": "4.1.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/find-up"
+  },
+  {
+   "name": "ftp-srv",
+   "version": "4.6.3",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/autovance/ftp-srv"
+  },
+  {
+   "name": "get-caller-file",
+   "version": "2.0.5",
+   "license": "ISC",
+   "author": "Stefan Penner",
+   "url": "https://github.com/stefanpenner/get-caller-file"
+  },
+  {
+   "name": "glob",
+   "version": "6.0.4",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/isaacs/node-glob"
+  },
+  {
+   "name": "global-agent",
+   "version": "4.1.8",
+   "license": "BSD-3-Clause",
+   "author": "Gajus Kuizinas",
+   "url": "https://github.com/gajus/global-agent"
+  },
+  {
+   "name": "globalthis",
+   "version": "1.0.4",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/System.global"
+  },
+  {
+   "name": "gopd",
+   "version": "1.2.0",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/gopd"
+  },
+  {
+   "name": "has-property-descriptors",
+   "version": "1.0.2",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/inspect-js/has-property-descriptors"
+  },
+  {
+   "name": "html2canvas",
+   "version": "1.4.1",
+   "license": "MIT",
+   "author": "Niklas von Hertzen",
+   "url": "git@github.com:niklasvh/html2canvas"
+  },
+  {
+   "name": "iceberg-js",
+   "version": "0.8.1",
+   "license": "MIT",
+   "author": "mandarini",
+   "url": "https://github.com/supabase/iceberg-js"
+  },
+  {
+   "name": "idb-keyval",
+   "version": "6.3.0",
+   "license": "Apache-2.0",
+   "author": "Jake Archibald",
+   "url": "https://github.com/jakearchibald/idb-keyval"
+  },
+  {
+   "name": "inflight",
+   "version": "1.0.6",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/npm/inflight"
+  },
+  {
+   "name": "inherits",
+   "version": "2.0.4",
+   "license": "ISC",
+   "author": "",
+   "url": "https://github.com/isaacs/inherits"
+  },
+  {
+   "name": "iobuffer",
+   "version": "5.4.0",
+   "license": "MIT",
+   "author": "Michaël Zasso",
+   "url": "https://github.com/image-js/iobuffer"
+  },
+  {
+   "name": "ip",
+   "version": "1.1.9",
+   "license": "MIT",
+   "author": "Fedor Indutny",
+   "url": "http://github.com/indutny/node-ip"
+  },
+  {
+   "name": "is-fullwidth-code-point",
+   "version": "3.0.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/is-fullwidth-code-point"
+  },
+  {
+   "name": "jspdf",
+   "version": "3.0.4",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/parallax/jsPDF"
+  },
+  {
+   "name": "jsqr",
+   "version": "1.4.0",
+   "license": "Apache-2.0",
+   "author": "",
+   "url": "https://github.com/cozmo/jsQR"
+  },
+  {
+   "name": "locate-path",
+   "version": "5.0.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/locate-path"
+  },
+  {
+   "name": "lodash",
+   "version": "4.18.1",
+   "license": "MIT",
+   "author": "John-David Dalton",
+   "url": "https://github.com/lodash/lodash"
+  },
+  {
+   "name": "lucide-react",
+   "version": "0.511.0",
+   "license": "ISC",
+   "author": "Eric Fennis",
+   "url": "https://github.com/lucide-icons/lucide"
+  },
+  {
+   "name": "matcher",
+   "version": "4.0.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/matcher"
+  },
+  {
+   "name": "minimatch",
+   "version": "3.1.5",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/isaacs/minimatch"
+  },
+  {
+   "name": "minimist",
+   "version": "1.2.8",
+   "license": "MIT",
+   "author": "James Halliday",
+   "url": "https://github.com/minimistjs/minimist"
+  },
+  {
+   "name": "mkdirp",
+   "version": "0.5.6",
+   "license": "MIT",
+   "author": "James Halliday",
+   "url": "https://github.com/substack/node-mkdirp"
+  },
+  {
+   "name": "moment",
+   "version": "2.31.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/moment/moment"
+  },
+  {
+   "name": "mv",
+   "version": "2.1.1",
+   "license": "MIT",
+   "author": "Andrew Kelley",
+   "url": "https://github.com/andrewrk/node-mv"
+  },
+  {
+   "name": "nan",
+   "version": "2.30.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/nodejs/nan"
+  },
+  {
+   "name": "nanoid",
+   "version": "3.3.20",
+   "license": "MIT",
+   "author": "Andrey Sitnik",
+   "url": "https://github.com/ai/nanoid"
+  },
+  {
+   "name": "ncp",
+   "version": "2.0.0",
+   "license": "MIT",
+   "author": "AvianFlu",
+   "url": "https://github.com/AvianFlu/ncp"
+  },
+  {
+   "name": "next",
+   "version": "15.5.29",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/vercel/next.js"
+  },
+  {
+   "name": "object-keys",
+   "version": "1.1.1",
+   "license": "MIT",
+   "author": "Jordan Harband",
+   "url": "https://github.com/ljharb/object-keys"
+  },
+  {
+   "name": "once",
+   "version": "1.4.0",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/isaacs/once"
+  },
+  {
+   "name": "onnxruntime-common",
+   "version": "1.31.1",
+   "license": "MIT",
+   "author": "fs-eire",
+   "url": "https://github.com/Microsoft/onnxruntime"
+  },
+  {
+   "name": "onnxruntime-node",
+   "version": "1.31.1",
+   "license": "MIT",
+   "author": "fs-eire",
+   "url": "https://github.com/Microsoft/onnxruntime"
+  },
+  {
+   "name": "p-limit",
+   "version": "2.3.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/p-limit"
+  },
+  {
+   "name": "p-locate",
+   "version": "4.1.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/p-locate"
+  },
+  {
+   "name": "p-try",
+   "version": "2.2.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/p-try"
+  },
+  {
+   "name": "pako",
+   "version": "2.2.0",
+   "license": "(MIT AND Zlib)",
+   "author": "",
+   "url": "https://github.com/nodeca/pako"
+  },
+  {
+   "name": "path-exists",
+   "version": "4.0.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/path-exists"
+  },
+  {
+   "name": "path-is-absolute",
+   "version": "1.0.1",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/path-is-absolute"
+  },
+  {
+   "name": "performance-now",
+   "version": "2.1.0",
+   "license": "MIT",
+   "author": "Braveg1rl",
+   "url": "https://github.com/braveg1rl/performance-now"
+  },
+  {
+   "name": "picocolors",
+   "version": "1.1.1",
+   "license": "ISC",
+   "author": "Alexey Raspopov",
+   "url": "https://github.com/alexeyraspopov/picocolors"
+  },
+  {
+   "name": "pngjs",
+   "version": "5.0.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/lukeapage/pngjs"
+  },
+  {
+   "name": "postcss",
+   "version": "8.4.31",
+   "license": "MIT",
+   "author": "Andrey Sitnik",
+   "url": "https://github.com/postcss/postcss"
+  },
+  {
+   "name": "postgres",
+   "version": "4.2.0",
+   "license": "Unlicense",
+   "author": "Rasmus Porsager",
+   "url": "https://github.com/porsager/postgres"
+  },
+  {
+   "name": "qrcode",
+   "version": "1.5.4",
+   "license": "MIT",
+   "author": "Ryan Day",
+   "url": "https://github.com/soldair/node-qrcode"
+  },
+  {
+   "name": "raf",
+   "version": "3.4.1",
+   "license": "MIT",
+   "author": "Chris Dickinson",
+   "url": "https://github.com/chrisdickinson/raf"
+  },
+  {
+   "name": "react",
+   "version": "19.3.1",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/react/react"
+  },
+  {
+   "name": "react-dom",
+   "version": "19.3.1",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/react/react"
+  },
+  {
+   "name": "regenerator-runtime",
+   "version": "0.13.11",
+   "license": "MIT",
+   "author": "Ben Newman",
+   "url": "https://github.com/facebook/regenerator/tree/main/packages/runtime"
+  },
+  {
+   "name": "require-directory",
+   "version": "2.1.1",
+   "license": "MIT",
+   "author": "Troy Goode",
+   "url": "https://github.com/troygoode/node-require-directory"
+  },
+  {
+   "name": "require-main-filename",
+   "version": "2.0.0",
+   "license": "ISC",
+   "author": "Ben Coe",
+   "url": "ssh://git@github.com/yargs/require-main-filename"
+  },
+  {
+   "name": "rgbcolor",
+   "version": "1.0.1",
+   "license": "MIT OR SEE LICENSE IN FEEL-FREE.md",
+   "author": "Sebastian Vollnhals",
+   "url": "https://github.com/yetzt/node-rgbcolor"
+  },
+  {
+   "name": "rimraf",
+   "version": "2.4.5",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/isaacs/rimraf"
+  },
+  {
+   "name": "safe-json-stringify",
+   "version": "1.2.0",
+   "license": "MIT",
+   "author": "Debitoor",
+   "url": "git@github.com:debitoor/safe-json-stringify"
+  },
+  {
+   "name": "scheduler",
+   "version": "0.28.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/react/react"
+  },
+  {
+   "name": "semver",
+   "version": "7.8.6",
+   "license": "ISC",
+   "author": "GitHub Inc.",
+   "url": "https://github.com/npm/node-semver"
+  },
+  {
+   "name": "serialize-error",
+   "version": "8.1.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/serialize-error"
+  },
+  {
+   "name": "server-only",
+   "version": "0.0.1",
+   "license": "MIT",
+   "author": "",
+   "url": "https://reactjs.org/"
+  },
+  {
+   "name": "set-blocking",
+   "version": "2.0.0",
+   "license": "ISC",
+   "author": "Ben Coe",
+   "url": "https://github.com/yargs/set-blocking"
+  },
+  {
+   "name": "sharp",
+   "version": "0.35.6",
+   "license": "Apache-2.0",
+   "author": "Lovell Fuller",
+   "url": "https://github.com/lovell/sharp"
+  },
+  {
+   "name": "source-map-js",
+   "version": "1.3.0",
+   "license": "BSD-3-Clause",
+   "author": "Valentin 7rulnik Semirulnik",
+   "url": "https://github.com/7rulnik/source-map-js"
+  },
+  {
+   "name": "stackblur-canvas",
+   "version": "2.7.0",
+   "license": "MIT",
+   "author": "Mario Klingemann",
+   "url": "https://github.com/flozz/StackBlur"
+  },
+  {
+   "name": "string-width",
+   "version": "4.2.3",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/string-width"
+  },
+  {
+   "name": "strip-ansi",
+   "version": "6.0.1",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/chalk/strip-ansi"
+  },
+  {
+   "name": "styled-jsx",
+   "version": "5.1.6",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/vercel/styled-jsx"
+  },
+  {
+   "name": "svg-pathdata",
+   "version": "6.0.3",
+   "license": "MIT",
+   "author": "Nicolas Froidure",
+   "url": "https://github.com/nfroidure/svg-pathdata"
+  },
+  {
+   "name": "tailwind-merge",
+   "version": "3.7.3",
+   "license": "MIT",
+   "author": "Dany Castillo",
+   "url": "https://github.com/dcastil/tailwind-merge"
+  },
+  {
+   "name": "text-segmentation",
+   "version": "1.0.3",
+   "license": "MIT",
+   "author": "Niklas von Hertzen",
+   "url": "ssh://git@github.com/niklasvh/text-segmentation"
+  },
+  {
+   "name": "three",
+   "version": "0.176.0",
+   "license": "MIT",
+   "author": "mrdoob",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "name": "tslib",
+   "version": "2.9.1",
+   "license": "0BSD",
+   "author": "Microsoft Corp.",
+   "url": "https://github.com/Microsoft/tslib"
+  },
+  {
+   "name": "tslib",
+   "version": "2.8.1",
+   "license": "0BSD",
+   "author": "Microsoft Corp.",
+   "url": "https://github.com/Microsoft/tslib"
+  },
+  {
+   "name": "type-fest",
+   "version": "0.20.2",
+   "license": "(MIT OR CC0-1.0)",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/sindresorhus/type-fest"
+  },
+  {
+   "name": "utrie",
+   "version": "1.0.2",
+   "license": "MIT",
+   "author": "Niklas von Hertzen",
+   "url": "ssh://git@github.com/niklasvh/utrie"
+  },
+  {
+   "name": "uuid",
+   "version": "3.4.0",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/uuidjs/uuid"
+  },
+  {
+   "name": "which-module",
+   "version": "2.0.1",
+   "license": "ISC",
+   "author": "nexdrew",
+   "url": "https://github.com/nexdrew/which-module"
+  },
+  {
+   "name": "wrap-ansi",
+   "version": "6.2.0",
+   "license": "MIT",
+   "author": "Sindre Sorhus",
+   "url": "https://github.com/chalk/wrap-ansi"
+  },
+  {
+   "name": "wrappy",
+   "version": "1.0.2",
+   "license": "ISC",
+   "author": "Isaac Z. Schlueter",
+   "url": "https://github.com/npm/wrappy"
+  },
+  {
+   "name": "y18n",
+   "version": "4.0.3",
+   "license": "ISC",
+   "author": "Ben Coe",
+   "url": "git@github.com:yargs/y18n"
+  },
+  {
+   "name": "yargs",
+   "version": "15.4.1",
+   "license": "MIT",
+   "author": "",
+   "url": "https://github.com/yargs/yargs"
+  },
+  {
+   "name": "yargs-parser",
+   "version": "18.1.3",
+   "license": "ISC",
+   "author": "Ben Coe",
+   "url": "https://github.com/yargs/yargs-parser"
+  },
+  {
+   "name": "zod",
+   "version": "3.25.76",
+   "license": "MIT",
+   "author": "Colin McDonnell",
+   "url": "https://github.com/colinhacks/zod"
+  }
+ ]
+}

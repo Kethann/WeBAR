@@ -1,0 +1,108 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Camera, Eye, Images, Plus, Radio } from "lucide-react";
+import { CreateEventSheet } from "@/components/events/create-event-sheet";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, EmptyState } from "@/components/ui/card";
+import { formatBytes } from "@/lib/billing";
+import { countdownLabel, expiryBucket } from "@/lib/expiry";
+import type { LiveEventStatus } from "@/lib/types";
+import { formatDate } from "@/lib/utils";
+
+export interface EventCard {
+  id: string;
+  title: string;
+  event_slug: string;
+  couple_names: string | null;
+  event_date: string | null;
+  venue_name: string | null;
+  status: LiveEventStatus;
+  expires_at: string | null;
+  total_photos: number;
+  total_size_bytes: number;
+  total_guest_views: number;
+  created_at: string;
+  cover_url: string | null;
+  cameras_online: number;
+}
+
+export function liveState(e: { status: LiveEventStatus; expires_at: string | null }): { label: string; tone: "good" | "warn" | "bad" } {
+  if (expiryBucket(e.expires_at) === "expired" || e.status === "expired") return { label: "Ended", tone: "bad" };
+  if (e.status === "paused") return { label: "Paused", tone: "warn" };
+  return { label: "Live", tone: "good" };
+}
+
+export function EventsList({ events, blockReason }: { events: EventCard[]; blockReason: string | null }) {
+  const [open, setOpen] = useState(false);
+  const newButton = (
+    <Button onClick={() => setOpen(true)} disabled={!!blockReason}>
+      <Plus className="h-5 w-5" /> New live event
+    </Button>
+  );
+  return (
+    <>
+      {blockReason ? <Card className="mb-4 border-amber-400/30 bg-amber-400/10 text-sm">{blockReason}</Card> : null}
+      {events.length === 0 ? (
+        <EmptyState
+          icon={<Radio className="h-7 w-7" />}
+          title="Share photos while the party is on"
+          text="Create an event, pair your camera with a 6-digit code (or FTP), and guests see every shot on their phones by scanning one QR."
+          action={newButton}
+        />
+      ) : (
+        <>
+          <div className="mb-4 flex justify-end">{newButton}</div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1900px]:grid-cols-4">
+            {events.map((e) => {
+              const s = liveState(e);
+              return (
+                <Link key={e.id} href={`/studio/events/${e.id}`} className="group">
+                  <Card className="h-full overflow-hidden p-0 transition group-hover:bg-white/10">
+                    <div className="relative aspect-[16/9] bg-white/5">
+                      {e.cover_url ? (
+                        <img src={e.cover_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      ) : (
+                        <div className="absolute inset-0 grid place-items-center text-white/30">
+                          <Camera className="h-10 w-10" />
+                        </div>
+                      )}
+                      <div className="absolute left-3 top-3 flex gap-2">
+                        <Badge tone={s.tone} className="backdrop-blur">
+                          {s.label === "Live" ? <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" /> : null}
+                          {s.label}
+                        </Badge>
+                        {e.cameras_online ? (
+                          <Badge className="bg-black/50 backdrop-blur">
+                            <Camera className="h-3 w-3" /> {e.cameras_online}
+                          </Badge>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <p className="truncate font-bold">{e.title}</p>
+                      <p className="truncate text-xs text-white/50">
+                        {[e.couple_names, e.event_date ? formatDate(e.event_date) : null, e.venue_name].filter(Boolean).join(" · ") || "—"}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
+                        <span className="flex items-center gap-1">
+                          <Images className="h-3.5 w-3.5" /> {e.total_photos} photos · {formatBytes(e.total_size_bytes)}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5" /> {e.total_guest_views}
+                        </span>
+                        <span>{countdownLabel(e.expires_at)}</span>
+                      </div>
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <CreateEventSheet open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}

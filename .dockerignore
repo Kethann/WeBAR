@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.github
+.local-data
+.models
+.env
+.env.*
+!.env.example
+android
+ios
+out
+*.tsbuildinfo
+npm-debug.log*
+Dockerfile
+docker-compose*.yml
+deploy

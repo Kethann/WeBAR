@@ -1,0 +1,199 @@
+import "server-only";
+import { timingSafeEqual } from "node:crypto";
+import { HttpError } from "@/lib/auth";
+import { one, pgRaised, q } from "@/lib/db";
+import { applyCaptureInfo, kickIndexer } from "@/lib/photo-index/indexer";
+import { sha256Hex } from "@/lib/secret-box";
+import { eventPrefix, safeFilename, storage } from "@/lib/storage";
+import type { EventPhoto, LiveEvent, PairedDevice, PublicPhoto } from "@/lib/types";
+
+/** Biggest single camera file we accept (high-res JPEGs are typically 8–30 MB). */
+export const MAX_PHOTO_BYTES = 60 * 1024 * 1024;
+export const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+export const PAGE_SIZE = 24;
+
+const FORMATS: Record<string, { ext: string; type: string }> = {
+  jpeg: { ext: "jpg", type: "image/jpeg" },
+  png: { ext: "png", type: "image/png" },
+  webp: { ext: "webp", type: "image/webp" },
+};
+
+export function isUuid(v: unknown): v is string {
+  return typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Camera / app uploads: `Authorization: Bearer <device access token>`. */
+export async function deviceFromRequest(req: Request): Promise<PairedDevice | null> {
+  const m = /^Bearer\s+([\w-]{20,200})$/.exec(req.headers.get("authorization") ?? "");
+  if (!m) return null;
+  return one<PairedDevice>(
+    `update public.paired_devices set last_seen_at = now()
+      where access_token_hash = $1 and status = 'paired'
+      returning *`,
+    [sha256Hex(m[1]!)],
+  );
+}
+
+/** FTP bridge worker: `x-bridge-secret: $BRIDGE_SECRET`. */
+export function isBridge(req: Request): boolean {
+  const secret = process.env.BRIDGE_SECRET;
+  const given = req.headers.get("x-bridge-secret");
+  return !!secret && !!given && secret.length >= 16 && safeEqual(given, secret);
+}
+
+export interface IngestResult {
+  duplicate: boolean;
+  photo: PublicPhoto;
+}
+
+export function toPublic(p: Pick<EventPhoto, "id" | "thumb_url" | "full_res_url" | "width" | "height" | "captured_at">, allowFull: boolean): PublicPhoto {
+  return { id: p.id, thumb_url: p.thumb_url, full_res_url: allowFull ? p.full_res_url : null, width: p.width, height: p.height, captured_at: p.captured_at };
+}
+
+function watermarkSvg(width: number, height: number, text: string): Buffer {
+  const size = Math.max(14, Math.round(Math.min(width, height) * 0.035));
+  const safe = text.replace(/[<>&"']/g, "").slice(0, 60);
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+      <text x="${width - size}" y="${height - size}" text-anchor="end" font-family="Helvetica, Arial, sans-serif"
+        font-size="${size}" font-weight="700" fill="white" fill-opacity="0.75" stroke="black" stroke-opacity="0.25" stroke-width="1">${safe}</text>
+    </svg>`,
+  );
+}
+
+/**
+ * Stores one camera photo: SHA-256 dedup → 1080px WebP preview (EXIF-rotated, optional watermark)
+ * → both files to storage → atomic quota-checked commit. Storage objects are removed again if
+ * the commit is refused, so a full quota never leaves orphaned files behind.
+ */
+export async function ingestPhoto(opts: {
+  event: Pick<LiveEvent, "id" | "tenant_id" | "watermark_enabled" | "allow_full_res_download">;
+  deviceId: string | null;
+  buffer: Buffer;
+  filename: string | null;
+  watermarkText: string;
+}): Promise<IngestResult> {
+  const { event, buffer } = opts;
+  if (!buffer.length) throw new HttpError(400, "Empty file.");
+  if (buffer.length > MAX_PHOTO_BYTES) throw new HttpError(413, "Photo is larger than 60 MB.");
+
+  const hash = sha256Hex(buffer);
+  const existing = await one<EventPhoto>("select * from public.event_photos where event_id = $1 and file_hash = $2", [event.id, hash]);
+  if (existing) return { duplicate: true, photo: toPublic(existing, event.allow_full_res_download) };
+
+  const sharp = (await import("sharp")).default;
+  let meta: import("sharp").Metadata;
+  try {
+    meta = await sharp(buffer, { failOn: "error" }).metadata();
+  } catch {
+    throw new HttpError(415, "Not a readable image. Send JPEG, PNG or WebP.");
+  }
+  const fmt = meta.format ? FORMATS[meta.format] : undefined;
+  if (!fmt || !meta.width || !meta.height) throw new HttpError(415, "Only JPEG, PNG and WebP photos are supported.");
+  if (meta.width * meta.height > 120_000_000) throw new HttpError(413, "Photo resolution is too large.");
+  const rotated = (meta.orientation ?? 1) >= 5;
+  const width = rotated ? meta.height : meta.width;
+  const height = rotated ? meta.width : meta.height;
+
+  let pipeline = sharp(buffer, { failOn: "error" }).rotate().resize({ width: 1080, height: 1080, fit: "inside", withoutEnlargement: true });
+  if (event.watermark_enabled && opts.watermarkText) {
+    const scale = Math.min(1, 1080 / Math.max(width, height));
+    const tw = Math.max(1, Math.round(width * scale));
+    const th = Math.max(1, Math.round(height * scale));
+    pipeline = sharp(await pipeline.toBuffer()).composite([{ input: watermarkSvg(tw, th, opts.watermarkText), gravity: "southeast" }]);
+  }
+  const thumb = await pipeline.webp({ quality: 82 }).toBuffer();
+
+  const photoId = crypto.randomUUID();
+  const prefix = eventPrefix(event.tenant_id, event.id);
+  const fullKey = `${prefix}full/${photoId}.${fmt.ext}`;
+  const thumbKey = `${prefix}thumb/${photoId}.webp`;
+  const store = await storage();
+  await Promise.all([store.putObject(fullKey, buffer, fmt.type), store.putObject(thumbKey, thumb, "image/webp")]);
+
+  const cleanup = () => Promise.allSettled([store.deleteObject(fullKey), store.deleteObject(thumbKey)]);
+  try {
+    const row = await one<{ r: { duplicate: boolean; photo: EventPhoto } }>(
+      `select public.commit_live_event_photo($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) as r`,
+      [
+        event.tenant_id,
+        event.id,
+        opts.deviceId,
+        photoId,
+        hash,
+        opts.filename ? safeFilename(opts.filename) : null,
+        fullKey,
+        store.publicUrl(fullKey),
+        buffer.length,
+        thumbKey,
+        store.publicUrl(thumbKey),
+        thumb.length,
+        width,
+        height,
+      ],
+    );
+    const r = row!.r;
+    if (r.duplicate) await cleanup(); // a parallel upload of the same file won the race
+    else {
+      // Timeline position right away; faces / quality / bursts follow in the background indexer.
+      await applyCaptureInfo(photoId, buffer, opts.filename).catch((e: unknown) => console.error("[capture-info]", e));
+      kickIndexer();
+    }
+    return { duplicate: r.duplicate, photo: toPublic(r.photo, event.allow_full_res_download) };
+  } catch (e) {
+    await cleanup();
+    if (pgRaised(e, "QUOTA_EXCEEDED")) throw new HttpError(507, "Studio storage is full. Recharge to keep receiving photos.");
+    if (pgRaised(e, "TENANT_LOCKED")) throw new HttpError(423, "Uploads are paused for this studio.");
+    if (pgRaised(e, "EVENT_NOT_ACTIVE")) throw new HttpError(423, "This event is paused or has ended.");
+    if (pgRaised(e, "EVENT_NOT_FOUND")) throw new HttpError(404, "Event not found.");
+    throw e;
+  }
+}
+
+/** Public event lookup for guests (respects pause/expiry/suspension). */
+export async function publicEventBySlug(slug: string) {
+  return one<
+    Pick<LiveEvent, "id" | "tenant_id" | "title" | "event_slug" | "couple_names" | "event_date" | "venue_name" | "status" | "expires_at" | "allow_full_res_download" | "total_photos"> & {
+      is_public: boolean;
+    }
+  >(
+    `select e.id, e.tenant_id, e.title, e.event_slug, e.couple_names, e.event_date, e.venue_name, e.status, e.expires_at,
+            e.allow_full_res_download, e.total_photos, public.live_event_is_public(e.id) as is_public
+       from public.live_events e where e.event_slug = $1`,
+    [slug],
+  );
+}
+
+/** Newest first. The cursor is the last photo's id, so precision of timestamps never skips a photo. */
+export async function eventPhotosPage(eventId: string, allowFull: boolean, cursor: string | null, limit = PAGE_SIZE) {
+  const after = isUuid(cursor) ? cursor : null;
+  const rows = await q<EventPhoto>(
+    `select id, thumb_url, full_res_url, width, height, captured_at from public.event_photos
+      where event_id = $1
+        and ($2::uuid is null or (captured_at, id) < (select c.captured_at, c.id from public.event_photos c where c.id = $2::uuid and c.event_id = $1))
+      order by captured_at desc, id desc
+      limit $3`,
+    [eventId, after, limit + 1],
+  );
+  const page = rows.slice(0, limit);
+  const last = page[page.length - 1];
+  return { photos: page.map((p) => toPublic(p, allowFull)), next: rows.length > limit && last ? last.id : null };
+}
+
+/** Photos captured after the given photo (live updates). */
+export async function photosNewerThan(eventId: string, allowFull: boolean, sinceId: string | null) {
+  const rows = await q<EventPhoto>(
+    `select id, thumb_url, full_res_url, width, height, captured_at from public.event_photos
+      where event_id = $1
+        and ($2::uuid is null or (captured_at, id) > (select c.captured_at, c.id from public.event_photos c where c.id = $2::uuid and c.event_id = $1))
+      order by captured_at desc, id desc limit 100`,
+    [eventId, isUuid(sinceId) ? sinceId : null],
+  );
+  return rows.map((p) => toPublic(p, allowFull));
+}
